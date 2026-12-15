@@ -17,9 +17,19 @@ public abstract class Producto implements Cotizable {
         this.stock = stock;
     }
 
+    protected void validarCantidadYStock(int cantidad, String mensajeMinimo) throws ReglaNegocioException {
+        if (cantidad <= 0) {
+            throw new ReglaNegocioException(mensajeMinimo);
+        }
+        if (cantidad > getStock()) {
+            throw new ReglaNegocioException("Stock insuficiente (disponible: " + getStock() + ").");
+        }
+    }
+
     @Override
     public double calcularTotal(int cantidad) throws ReglaNegocioException {
-        return calcularTotal(cantidad, false);
+        validarCantidadYStock(cantidad, "La cantidad debe ser mayor a 0.");
+        return getPrecioBase() * cantidad;
     }
 
     public abstract String getCategoria();
@@ -43,6 +53,8 @@ public abstract class Producto implements Cotizable {
 
     @Override
     public String toString() {
-        return nombre + " (" + medidaCapacidad + ") - Stock: " + stock;
+        return nombre + " (" +
+                medidaCapacidad + ") - Stock: " +
+                stock;
     }
 }
