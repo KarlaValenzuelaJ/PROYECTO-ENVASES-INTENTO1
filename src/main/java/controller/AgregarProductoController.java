@@ -35,7 +35,6 @@ public class AgregarProductoController {
         configurarReglasFormularioNuevo();
     }
 
-    // Método para recibir datos desde el controlador principal (IE 2.6.1)
     public void inicializarDatos(ProductoRepository repository, String categoriaPreseleccionada) {
         this.repository = repository;
         if (categoriaPreseleccionada != null && !"Todas".equals(categoriaPreseleccionada)) {
@@ -43,7 +42,6 @@ public class AgregarProductoController {
         }
     }
 
-    // Método para devolver resultado al controlador principal (IE 2.6.1)
     public boolean isProductoGuardado() {
         return productoGuardado;
     }
@@ -100,7 +98,9 @@ public class AgregarProductoController {
             actualizarCampoPrecioExtra();
         });
 
-        TextField[] camposNumericos = {txtMedidaUnica, txtAnchoCm, txtAltoCm, txtNuevoPrecio, txtNuevoStock, txtNuevoPrecioExtra};
+        TextField[] camposNumericos = {
+                txtMedidaUnica, txtAnchoCm, txtAltoCm, txtNuevoPrecio, txtNuevoStock, txtNuevoPrecioExtra
+        };
         for (TextField campo : camposNumericos) {
             campo.textProperty().addListener((obs, oldVal, newVal) -> validarCamposNumericosEnVivo());
         }
@@ -150,7 +150,7 @@ public class AgregarProductoController {
             error = "Aviso: Las medidas en centímetros deben ser números, no palabras.";
         } else if (!esNumeroValido(txtNuevoPrecio.getText())) {
             error = "Aviso: El precio debe ser un número válido.";
-        } else if (!esNumeroValido(txtNuevoStock.getText())) {
+        } else if (!esEnteroValido(txtNuevoStock.getText())) {
             error = "Aviso: El stock debe ser un número entero.";
         } else if (!txtNuevoPrecioExtra.isDisabled() && !esNumeroValido(txtNuevoPrecioExtra.getText())) {
             error = "Aviso: El precio extra debe ser un número válido.";
@@ -161,40 +161,105 @@ public class AgregarProductoController {
     private boolean esNumeroValido(String texto) {
         if (texto == null || texto.trim().isEmpty()) return true;
         try {
-            Double.parseDouble(texto.trim());
-            return true;
+            double valor = Double.parseDouble(texto.trim());
+            return Double.isFinite(valor) && valor >= 0;
         } catch (NumberFormatException e) {
             return false;
         }
     }
 
+    private boolean esEnteroValido(String texto) {
+        if (texto == null || texto.trim().isEmpty()) return true;
+        try {
+            return Integer.parseInt(texto.trim()) >= 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private boolean estaVacio(TextField campo) {
+        return campo == null || campo.getText() == null || campo.getText().trim().isEmpty();
+    }
+
     @FXML
     private void agregarProducto() {
+        if (repository == null) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de inicialización",
+                    "No se recibió la instancia del repositorio de productos.");
+            return;
+        }
         try {
             String cat = cmbNuevaCategoria.getValue();
             String subtipo = txtNuevoSubtipo.getText().trim();
             String nombre = txtNuevoNombre.getText().trim();
             String material = txtNuevoMaterial.getText().trim();
 
-            if (subtipo.isEmpty() || nombre.isEmpty() || material.isEmpty()) {
-                mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos", "Complete Tipo, Descripción y Material.");
+            if (cat == null || subtipo.isEmpty() || nombre.isEmpty() || material.isEmpty()) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos",
+                        "Complete Categoría, Tipo, Descripción y Material.");
+                return;
+            }
+
+            if (estaVacio(txtNuevoPrecio) || estaVacio(txtNuevoStock)) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Campos numéricos requeridos",
+                        "Debe ingresar Precio ($) y Stock.");
                 return;
             }
 
             String unidad = cmbTipoMedida.getValue();
             String medidaFinal;
             if ("Centímetros (cm x cm)".equals(unidad)) {
+                if (estaVacio(txtAnchoCm) || estaVacio(txtAltoCm)) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medidas incompletas",
+                            "Ingrese el ancho y el alto en centímetros.");
+                    return;
+                }
                 double ancho = Double.parseDouble(txtAnchoCm.getText().trim());
                 double alto = Double.parseDouble(txtAltoCm.getText().trim());
+                if (ancho <= 0 || alto <= 0) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medidas inválidas",
+                            "El ancho y el alto deben ser mayores a 0.");
+                    return;
+                }
                 medidaFinal = formatearNum(ancho) + "x" + formatearNum(alto) + " cm";
             } else if ("Onzas (oz)".equals(unidad)) {
+                if (estaVacio(txtMedidaUnica)) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medida incompleta",
+                            "Ingrese el valor en onzas (oz).");
+                    return;
+                }
                 double oz = Double.parseDouble(txtMedidaUnica.getText().trim());
+                if (oz <= 0) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medida inválida",
+                            "Las onzas deben ser mayores a 0.");
+                    return;
+                }
                 medidaFinal = formatearNum(oz) + " oz";
             } else if ("Kilos (kg)".equals(unidad)) {
+                if (estaVacio(txtMedidaUnica)) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medida incompleta",
+                            "Ingrese el valor en kilos (kg).");
+                    return;
+                }
                 double kg = Double.parseDouble(txtMedidaUnica.getText().trim());
+                if (kg <= 0) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medida inválida",
+                            "Los kilos deben ser mayores a 0.");
+                    return;
+                }
                 medidaFinal = formatearNum(kg) + " kg";
             } else if ("Número (N°)".equals(unidad)) {
+                if (estaVacio(txtMedidaUnica)) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medida incompleta",
+                            "Ingrese el número (N°).");
+                    return;
+                }
                 int num = Integer.parseInt(txtMedidaUnica.getText().trim());
+                if (num <= 0) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Medida inválida",
+                            "El número (N°) debe ser mayor a 0.");
+                    return;
+                }
                 medidaFinal = "N° " + num;
             } else {
                 medidaFinal = "Estándar";
@@ -202,8 +267,28 @@ public class AgregarProductoController {
 
             double precio = Double.parseDouble(txtNuevoPrecio.getText().trim());
             int stock = Integer.parseInt(txtNuevoStock.getText().trim());
+            if (precio < 0 || stock < 0) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Valores inválidos",
+                        "El precio y el stock no pueden ser negativos.");
+                return;
+            }
+
             boolean permiteExtra = chkNuevoPermiteBlonda.isSelected() || chkNuevoPermiteTapa.isSelected();
-            double precioExtra = permiteExtra ? Double.parseDouble(txtNuevoPrecioExtra.getText().trim()) : 0.0;
+            double precioExtra = 0.0;
+            if (permiteExtra) {
+                if (estaVacio(txtNuevoPrecioExtra)) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Precio extra requerido",
+                            "Ingrese el precio extra para el adicional seleccionado.");
+                    return;
+                }
+                precioExtra = Double.parseDouble(txtNuevoPrecioExtra.getText().trim());
+                if (precioExtra < 0) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Precio extra inválido",
+                            "El precio extra no puede ser negativo.");
+                    return;
+                }
+            }
+
             boolean pack100 = chkNuevoPack100.isSelected();
 
             Producto nuevo;
@@ -224,8 +309,8 @@ public class AgregarProductoController {
             }
 
         } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Solo se permiten números",
-                    "La medida (oz, kg, N° o cm), el precio y el stock deben ser números, no palabras.");
+            mostrarAlerta(Alert.AlertType.ERROR, "solo deben ser numeros",
+                    "Verifique que las medidas, el precio, el stock y el precio extra contengan números no palabras.");
         } catch (SQLException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error al guardar", e.getMessage());
         }
