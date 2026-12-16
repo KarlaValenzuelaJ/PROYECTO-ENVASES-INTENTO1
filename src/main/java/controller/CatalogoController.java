@@ -21,17 +21,14 @@ import java.sql.SQLException;
 
 public class CatalogoController {
 
-
     @FXML private ComboBox<String> cmbFiltroCategoria;
     @FXML private ComboBox<Producto> cmbProductoSeleccionado;
     @FXML private TextField txtEditarStock;
     @FXML private Label lblInfoProducto;
 
-
     @FXML private TextField txtCantidadCotizar;
     @FXML private CheckBox chkIncluirExtra;
     @FXML private Label lblResultadoCotizacion;
-
 
     @FXML private TableView<Producto> tablaProductos;
     @FXML private TableColumn<Producto, Integer> colId;
@@ -124,7 +121,7 @@ public class CatalogoController {
             }
         } catch (SQLException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos",
-                    "Revisa la contraseña en ConexionBD.java y que la BD exista:\n" + e.getMessage());
+                    "No fue posible cargar los productos desde la base de datos:\n" + e.getMessage());
         }
     }
 
@@ -134,7 +131,6 @@ public class CatalogoController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/AgregarProductoView.fxml"));
             Parent root = loader.load();
 
-            // Transferencia de datos al controlador secundario (IE 2.6.1)
             AgregarProductoController controllerSecundario = loader.getController();
             controllerSecundario.inicializarDatos(repository, cmbFiltroCategoria.getValue());
 
@@ -145,7 +141,6 @@ public class CatalogoController {
             stageSecundario.initOwner(tablaProductos.getScene().getWindow());
             stageSecundario.showAndWait();
 
-            // Recepción del resultado tras cerrar la vista secundaria (IE 2.6.1)
             if (controllerSecundario.isProductoGuardado()) {
                 cargarDatosDesdeBD();
             }
@@ -162,7 +157,12 @@ public class CatalogoController {
             return;
         }
         try {
-            int nuevoStock = Integer.parseInt(txtEditarStock.getText().trim());
+            String textoStock = txtEditarStock.getText() == null ? "" : txtEditarStock.getText().trim();
+            if (textoStock.isEmpty()) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Campo vacío", "Ingrese un valor entero para el stock.");
+                return;
+            }
+            int nuevoStock = Integer.parseInt(textoStock);
             if (nuevoStock < 0) {
                 mostrarAlerta(Alert.AlertType.WARNING, "Dato inválido", "El stock no puede ser negativo.");
                 return;
@@ -210,20 +210,30 @@ public class CatalogoController {
             return;
         }
         try {
-            int cantidad = Integer.parseInt(txtCantidadCotizar.getText().trim());
-            double total;
-            if (seleccionado.isPermiteExtra()) {
-                total = seleccionado.calcularTotal(cantidad, chkIncluirExtra.isSelected());
-            } else {
-                total = seleccionado.calcularTotal(cantidad);
+            String textoCantidad = txtCantidadCotizar.getText() == null ? "" : txtCantidadCotizar.getText().trim();
+            if (textoCantidad.isEmpty()) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Cantidad requerida", "Ingrese una cantidad para cotizar.");
+                return;
             }
-            lblResultadoCotizacion.setText(String.format("Total: $%,.0f", total));
+            int cantidad = Integer.parseInt(textoCantidad);
+            if (cantidad <= 0) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Cantidad inválida", "La cantidad debe ser mayor a 0.");
+                return;
+            }
+
+
+            double total = seleccionado.isPermiteExtra()
+                    ? seleccionado.calcularTotal(cantidad, chkIncluirExtra.isSelected())
+                    : seleccionado.calcularTotal(cantidad);
+
+            lblResultadoCotizacion.setText(String.format("Total cotizado: $%,.0f", total));
         } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Formato inválido", "Ingrese una cantidad numérica válida.");
+            mostrarAlerta(Alert.AlertType.ERROR, "Formato inválido", "Ingrese una cantidad numérica entera válida.");
         } catch (ReglaNegocioException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Regla de Negocio", e.getMessage());
         }
     }
+
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);
