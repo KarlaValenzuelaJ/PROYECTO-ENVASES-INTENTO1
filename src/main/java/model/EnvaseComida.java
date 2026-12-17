@@ -17,7 +17,11 @@ public class EnvaseComida extends Producto {
     @Override
     public double calcularTotal(int cantidad) throws ReglaNegocioException {
         validarCantidadYStock(cantidad, "La cantidad debe ser mayor a 0.");
-        return getPrecioBase() * cantidad;
+        double subtotal = getPrecioBase() * cantidad;
+        if (cantidad > 100) {
+            subtotal *= 0.85;
+        }
+        return subtotal;
     }
 
     @Override
