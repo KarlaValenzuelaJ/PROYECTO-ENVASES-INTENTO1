@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controller.CatalogoController" spacing="12" prefWidth="980" prefHeight="560"
+      style="-fx-padding: 15; -fx-background-color: #f4f6f8;">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Distribuidora de Envases Desechables - Gestión y Cotización"
+               style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="+ Añadir Nuevo Producto" onAction="#abrirVentanaNuevoProducto"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 14;"/>
+    </HBox>
+
+
+    <HBox spacing="15">
+        <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 12; -fx-background-radius: 6;">
+            <Label text="1. Selección de Catálogo y Ajuste de Inventario" style="-fx-font-weight: bold;"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Categoría:"/>
+                <ComboBox fx:id="cmbFiltroCategoria" prefWidth="170"/>
+                <Label text="Producto:"/>
+                <ComboBox fx:id="cmbProductoSeleccionado" prefWidth="250"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Stock actual:"/>
+                <TextField fx:id="txtEditarStock" prefWidth="80" promptText="Ej. 20"/>
+                <Button text="Actualizar Stock" onAction="#actualizarStock"
+                        style="-fx-background-color: #2980b9; -fx-text-fill: white;"/>
+                <Button text="Eliminar Producto" onAction="#eliminarProducto"
+                        style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+            </HBox>
+            <Label fx:id="lblInfoProducto" text="Seleccione una categoría y un producto." style="-fx-text-fill: #555;"/>
+        </VBox>
+
+        <VBox spacing="8" prefWidth="360" style="-fx-background-color: white; -fx-padding: 12; -fx-background-radius: 6;">
+            <Label text="2. Simulador de Cotización" style="-fx-font-weight: bold;"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Cantidad (un./packs):"/>
+                <TextField fx:id="txtCantidadCotizar" prefWidth="70" text="1"/>
+                <CheckBox fx:id="chkIncluirExtra" text="Con Blonda/Tapa"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button text="Calcular Total" onAction="#cotizar"
+                        style="-fx-background-color: #27ae60; -fx-text-fill: white;"/>
+                <Label fx:id="lblResultadoCotizacion" text="Total: $0"
+                       style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #16a085;"/>
+            </HBox>
+        </VBox>
+    </HBox>
+
+
+    <TableView fx:id="tablaProductos" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
+            <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="140"/>
+            <TableColumn fx:id="colSubtipo" text="Tipo" prefWidth="120"/>
+            <TableColumn fx:id="colNombre" text="Descripción" prefWidth="250"/>
+            <TableColumn fx:id="colMaterial" text="Material" prefWidth="120"/>
+            <TableColumn fx:id="colMedida" text="Medida / Cap." prefWidth="100"/>
+            <TableColumn fx:id="colPrecio" text="Precio Base" prefWidth="90"/>
+            <TableColumn fx:id="colStock" text="Stock" prefWidth="70"/>
+        </columns>
+    </TableView>
+</VBox>

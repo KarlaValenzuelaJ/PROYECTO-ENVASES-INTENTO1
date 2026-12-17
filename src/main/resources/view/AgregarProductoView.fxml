@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controller.AgregarProductoController" spacing="12" prefWidth="620"
+      style="-fx-padding: 18; -fx-background-color: #f4f6f8;">
+
+    <Label text="Añadir Nuevo Producto al Catálogo"
+           style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+    <VBox spacing="10" style="-fx-background-color: white; -fx-padding: 14; -fx-background-radius: 6;">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Categoría:" prefWidth="95"/>
+            <ComboBox fx:id="cmbNuevaCategoria" prefWidth="180"/>
+            <Label text="Tipo:" prefWidth="50"/>
+            <TextField fx:id="txtNuevoSubtipo" prefWidth="200" promptText="Ej. Bandeja Redonda"/>
+        </HBox>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Descripción:" prefWidth="95"/>
+            <TextField fx:id="txtNuevoNombre" prefWidth="230" promptText="Ej. Bandeja Redonda N°8"/>
+            <Label text="Material:" prefWidth="60"/>
+            <TextField fx:id="txtNuevoMaterial" prefWidth="140" promptText="Ej. Cartón"/>
+        </HBox>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Unidad Medida:" prefWidth="95"/>
+            <ComboBox fx:id="cmbTipoMedida" prefWidth="180"/>
+            <Label text="Valor (oz/kg/N°):"/>
+            <TextField fx:id="txtMedidaUnica" prefWidth="85" promptText="Solo N°"/>
+        </HBox>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Centímetros:" prefWidth="95"/>
+            <TextField fx:id="txtAnchoCm" prefWidth="70" promptText="Ancho"/>
+            <Label text="x"/>
+            <TextField fx:id="txtAltoCm" prefWidth="70" promptText="Alto"/>
+            <Label text="Precio ($):"/>
+            <TextField fx:id="txtNuevoPrecio" prefWidth="85" promptText="1500"/>
+            <Label text="Stock:"/>
+            <TextField fx:id="txtNuevoStock" prefWidth="70" promptText="50"/>
+        </HBox>
+
+        <Label fx:id="lblErrorValidacion" text="" style="-fx-text-fill: #c0392b; -fx-font-weight: bold;"/>
+
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <CheckBox fx:id="chkNuevoPermiteBlonda" text="Permite Blonda"/>
+            <CheckBox fx:id="chkNuevoPermiteTapa" text="Permite Tapa"/>
+            <Label text="Precio Extra ($):"/>
+            <TextField fx:id="txtNuevoPrecioExtra" prefWidth="75" text="0"/>
+            <CheckBox fx:id="chkNuevoPack100" text="Venta por Pack 100"/>
+        </HBox>
+    </VBox>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#cancelar"
+                style="-fx-background-color: #7f8c8d; -fx-text-fill: white;"/>
+        <Button text="Guardar Nuevo Producto" onAction="#agregarProducto"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+    </HBox>
+</VBox>
